@@ -1,0 +1,27 @@
+{
+  "name": "@r0computer/eliza",
+  "version": "0.1.0",
+  "description": "r0 model provider for ElizaOS: open models in verified hardware. Checks the enclave and encrypts in the agent's process; answers come with signed receipts.",
+  "type": "module",
+  "main": "src/index.mjs",
+  "types": "src/index.d.ts",
+  "exports": { ".": { "types": "./src/index.d.ts", "default": "./src/index.mjs" } },
+  "files": ["src"],
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@r0computer/sdk": "0.3.0"
+  },
+  "peerDependencies": {
+    "@elizaos/core": "^2.0.5"
+  },
+  "devDependencies": {
+    "@elizaos/core": "2.0.5",
+    "typescript": "5.9.3"
+  },
+  "license": "Apache-2.0",
+  "keywords": ["elizaos", "elizaos-plugin", "confidential-computing", "tee", "attestation", "llm", "x402", "base"],
+  "author": "r0 <dev@r0.computer>",
+  "homepage": "https://docs.r0.computer/agents.html",
+  "repository": { "type": "git", "url": "git+https://github.com/r0computer/r0-eliza.git" },
+  "publishConfig": { "access": "public" }
+}
