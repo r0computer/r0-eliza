@@ -61,7 +61,9 @@ hash is in `providerMetadata.r0.receipt`. Receipts contain the conversation: kee
 ## Limits
 
 - Tool calls and JSON answers are new, and not every model handles them well. The plugin has been tested with the
-  ElizaOS 2.0.5 runtime and a simulated enclave; a full agent on a live model has not been tried yet.
+  ElizaOS 2.0.5 runtime and a simulated enclave. The client it uses (@r0computer/sdk 0.3.3) answered a tool call from a
+  live model in a verified enclave on 2026-12-22, through the AI SDK provider; a full ElizaOS agent on a live model has
+  not been tried yet.
 - Images are sent if the model reads them; other files are refused. Such messages get no receipt.
 - `topK`, `minP`, `repetitionPenalty` and grammars are not passed on.
 - A hardware check shows which code and chip run the model. It does not make the answer correct.
