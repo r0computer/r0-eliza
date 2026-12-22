@@ -1,11 +1,16 @@
 // With the real ElizaOS runtime. With an r0 gateway in demo mode: R0_TEST_API=<address>/api node --test test/*.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import os from 'node:os';
+import path from 'node:path';
 import { AgentRuntime, ModelType, createCharacter, isModelProviderFallbackError } from '@elizaos/core';
 import { R0 } from '@r0computer/sdk';
 import { createR0Plugin, clientOptions, toMessages, R0Error, R0Refusal } from '../src/index.mjs';
 
+// R0_TEST_CODE (optional): a credit code with a few uses (tools/make-code.sh 20 --uses 3 on the r0 server; one use per client the tests make) pays the live
+// calls, so a run against r0 itself does not use up that address's free credits.
 const api = process.env.R0_TEST_API, live = { skip: !api, timeout: 40_000 };
+const pay = process.env.R0_TEST_CODE ? { R0_CODE: process.env.R0_TEST_CODE, R0_CREDITS_FILE: path.join(os.tmpdir(), `r0-eliza-test-${process.pid}.json`) } : { R0_FREE: '1' };
 const receipt = { receiptHash: '0x' + '1f'.repeat(32), content: { answer: 'Four.' } }, r0 = { verification: { state: 'verified', provider: 'p' }, receipt };
 /** A client that answers with `create`, and what it was asked. */
 const fake = (create) => { const seen = []; return { seen, client: { chat: { completions: { create: async (b, o) => { seen.push(b); return create ? create(b, o) : { model: 'm/one', choices: [{ message: { content: 'Four.' }, finish_reason: 'stop' }], usage: { prompt_tokens: 1, completion_tokens: 2, total_tokens: 3 }, r0 }; } } } } }; };
@@ -26,7 +31,7 @@ test('settings: one way to pay, never repeated in an error', () => {
   assert.throws(() => clientOptions(rt({})), /R0_PRIVATE_KEY_FILE/); assert.throws(() => clientOptions(rt({ R0_FREE: '1', R0_PRIVATE_KEY: 'SECRET' })), (e) => !e.message.includes('SECRET'));
 });
 test('a real answer through the runtime, plain and streamed, with receipts that check out', live, async () => {
-  const got = [], plugin = createR0Plugin({ onReceipt: (r) => { got.push(r); } }), rt = await agent(plugin, [], { R0_FREE: '1', R0_API: api });
+  const got = [], plugin = createR0Plugin({ onReceipt: (r) => { got.push(r); } }), rt = await agent(plugin, [], { ...pay, R0_API: api });
   const text = await rt.useModel(ModelType.TEXT_LARGE, { prompt: 'Say hello' }); assert.equal(typeof text, 'string'); assert.ok(text.length > 5);
   let s = ''; const t2 = await rt.useModel(ModelType.TEXT_SMALL, { prompt: 'Say hello', stream: true, onStreamChunk: (c) => { s += c; } });
   assert.equal(s, t2); assert.equal(got.length, 2); assert.equal(got[1].content.answer, t2);
