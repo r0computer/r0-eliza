@@ -10,7 +10,7 @@ export { R0Error };
 const NAME = 'r0', KEEP = 100;
 const SMALL = ['TEXT_NANO', 'TEXT_SMALL', 'TEXT_MEDIUM', 'RESPONSE_HANDLER'];
 const LARGE = ['TEXT_LARGE', 'TEXT_MEGA', 'ACTION_PLANNER', 'REASONING_SMALL', 'REASONING_LARGE', 'TEXT_COMPLETION'];
-const KEYS = ['R0_FREE', 'R0_PRIVATE_KEY', 'R0_PRIVATE_KEY_FILE', 'R0_CREDITS_FILE', 'R0_SMALL_MODEL', 'R0_LARGE_MODEL', 'R0_STRICT', 'R0_RELAY_URL', 'R0_ALLOW_FALLBACK', 'R0_API'];
+const KEYS = ['R0_FREE', 'R0_CODE', 'R0_PRIVATE_KEY', 'R0_PRIVATE_KEY_FILE', 'R0_CREDITS_FILE', 'R0_SMALL_MODEL', 'R0_LARGE_MODEL', 'R0_STRICT', 'R0_RELAY_URL', 'R0_ALLOW_FALLBACK', 'R0_API'];
 const home = (p) => (p.startsWith('~/') ? path.join(os.homedir(), p.slice(2)) : p);
 const setting = (rt, k) => { const v = rt.getSetting?.(k) ?? process.env[k]; return v === null || v === undefined || String(v).trim() === '' ? undefined : String(v).trim(); };
 const on = (rt, k) => /^(1|true|yes)$/i.test(setting(rt, k) ?? '');
@@ -32,10 +32,11 @@ export class R0Refusal extends Error {
 export function clientOptions(rt) {
   const file = setting(rt, 'R0_PRIVATE_KEY_FILE'), credits = setting(rt, 'R0_CREDITS_FILE');
   const privateKey = setting(rt, 'R0_PRIVATE_KEY') ?? (file ? fs.readFileSync(home(file), 'utf8').trim() : undefined);
-  if (privateKey && on(rt, 'R0_FREE')) throw new Error('set a wallet key or R0_FREE, not both');
-  if (!privateKey && !credits && !on(rt, 'R0_FREE')) throw new Error('r0 needs R0_PRIVATE_KEY_FILE (a Base Sepolia test wallet), R0_CREDITS_FILE (credits you have) or R0_FREE=1 (a few requests a day)');
+  const code = setting(rt, 'R0_CODE');
+  if ([privateKey, code, on(rt, 'R0_FREE')].filter(Boolean).length > 1) throw new Error('set only one of a wallet key, R0_CODE and R0_FREE');
+  if (!privateKey && !code && !credits && !on(rt, 'R0_FREE')) throw new Error('r0 needs R0_PRIVATE_KEY_FILE (a Base Sepolia test wallet), R0_CODE (a credit code from r0), R0_CREDITS_FILE (credits you have) or R0_FREE=1 (a few requests a day)');
   const relayUrl = setting(rt, 'R0_RELAY_URL'), api = setting(rt, 'R0_API');
-  return { ...(privateKey ? { privateKey } : on(rt, 'R0_FREE') ? { free: true } : { credits: true }), ...(credits ? { creditsFile: home(credits) } : {}), ...(on(rt, 'R0_STRICT') ? { strict: true } : {}), ...(relayUrl ? { relayUrl } : {}), ...(api ? { api } : {}) };
+  return { ...(privateKey ? { privateKey } : code ? { code } : on(rt, 'R0_FREE') ? { free: true } : { credits: true }), ...(credits ? { creditsFile: home(credits) } : {}), ...(on(rt, 'R0_STRICT') ? { strict: true } : {}), ...(relayUrl ? { relayUrl } : {}), ...(api ? { api } : {}) };
 }
 
 const str = (x) => (typeof x === 'string' ? x : x === null || x === undefined ? '' : JSON.stringify(x));

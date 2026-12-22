@@ -21,6 +21,8 @@ test('settings: one way to pay, never repeated in an error', () => {
   const rt = (o) => ({ getSetting: (k) => o[k] ?? null });
   assert.deepEqual(clientOptions(rt({ R0_FREE: '1' })), { free: true }); assert.deepEqual(clientOptions(rt({ R0_CREDITS_FILE: '/c' })), { credits: true, creditsFile: '/c' });
   for (const o of [clientOptions(rt({ R0_PRIVATE_KEY: 'ab'.repeat(32), R0_STRICT: 'true' })), { free: true }]) new R0(o);
+  assert.deepEqual(clientOptions(rt({ R0_CODE: 'r0c-ABCDEFGHJKMNPQRSTVWXYZ2345' })), { code: 'r0c-ABCDEFGHJKMNPQRSTVWXYZ2345' }); new R0({ code: 'r0c-ABCDEFGHJKMNPQRSTVWXYZ2345', creditsFile: false });
+  assert.throws(() => clientOptions(rt({ R0_CODE: 'r0c-ABCDEFGHJKMNPQRSTVWXYZ2345', R0_FREE: '1' })), /only one/);
   assert.throws(() => clientOptions(rt({})), /R0_PRIVATE_KEY_FILE/); assert.throws(() => clientOptions(rt({ R0_FREE: '1', R0_PRIVATE_KEY: 'SECRET' })), (e) => !e.message.includes('SECRET'));
 });
 test('a real answer through the runtime, plain and streamed, with receipts that check out', live, async () => {

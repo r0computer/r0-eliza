@@ -31,6 +31,7 @@ In the character's settings or the environment. One of the first three is needed
 | Setting | Meaning |
 |---|---|
 | `R0_PRIVATE_KEY_FILE` | A file with the key of a Base Sepolia **test** wallet that holds test USDC. It buys 100 credits (0.10 test USDC) when they run out. `R0_PRIVATE_KEY` takes the key itself. |
+| `R0_CODE` | A credit code from r0 (`r0c-...`), claimed once; the credits are ordinary blind credits r0 cannot link to the code. |
 | `R0_CREDITS_FILE` | Where unspent credits are kept. Without a wallet key, only these are spent. |
 | `R0_FREE` | `1`: the free tier, a few requests a day. An agent uses them up quickly. |
 | `R0_SMALL_MODEL`, `R0_LARGE_MODEL` | Model ids for ElizaOS's small and large text models. Default: the cheapest model. |
