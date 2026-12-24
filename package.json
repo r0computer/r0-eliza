@@ -1,6 +1,6 @@
 {
   "name": "@r0computer/eliza",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "r0 model provider for ElizaOS: open models in verified hardware. Checks the enclave and encrypts in the agent's process; answers come with signed receipts.",
   "type": "module",
   "main": "src/index.mjs",
@@ -18,7 +18,7 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@r0computer/sdk": "0.3.39"
+    "@r0computer/sdk": "0.3.40"
   },
   "peerDependencies": {
     "@elizaos/core": "^2.0.5"
