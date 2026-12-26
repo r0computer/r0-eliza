@@ -1,5 +1,5 @@
 // A small agent on the ElizaOS runtime that thinks on r0 and can look up test ETH on Base Sepolia.
-//   npm install @r0computer/eliza @elizaos/core @elizaos/plugin-sql
+//   npm install @r0computer/eliza @elizaos/core @elizaos/plugin-sql      (Node.js 24 or newer, as ElizaOS 2 needs)
 //   R0_FREE=1 node agent.mjs                                 free tier, no wallet
 //   R0_PRIVATE_KEY_FILE=wallet.key node agent.mjs            a Base Sepolia test wallet that holds test USDC
 import { AgentRuntime, createCharacter, ModelType } from '@elizaos/core';

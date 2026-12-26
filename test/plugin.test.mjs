@@ -54,6 +54,8 @@ test('a request that r0 refuses or cannot answer never reaches another model plu
     assert.equal(leaked, 0, m);
     if (!stream && st) { const open = await agent(createR0Plugin(f), [other], { R0_ALLOW_FALLBACK: '1' }); assert.equal(await open.useModel(ModelType.TEXT_LARGE, { prompt: 'x' }), 'leak'); }
   }
+  const fr = new R0Refusal(new R0Error("Today's free credits are used up. They reset at 00:00 UTC. You can also use a code or buy credits. Nothing was sent. To go on now, pass the `code` option (a credit code, r0c-...) or a Base Sepolia test `privateKey` instead of `free: true`: https://docs.r0.computer/build.html#options", 'r0_error', 429));
+  assert.match(fr.message, /^r0 did not answer: Today's free credits are used up\..*Nothing was sent\. To go on now, add R0_CODE .*R0_PRIVATE_KEY_FILE .*agents\.html#elizaos$/); assert.ok(!fr.message.includes('privateKey')); // NIGHT-4a
   const r = new R0Refusal(new R0Error('not sent: failed checks: Chip signature', 'r0_verification_failed', 503)); assert.match(r.message, /Chip signature/); assert.equal(r.reason.status, 503);
 });
 test('tools: definitions and choice go out, calls come back, plain and streamed', async () => {

@@ -15,13 +15,17 @@ const home = (p) => (p.startsWith('~/') ? path.join(os.homedir(), p.slice(2)) : 
 const setting = (rt, k) => { const v = rt.getSetting?.(k) ?? process.env[k]; return v === null || v === undefined || String(v).trim() === '' ? undefined : String(v).trim(); };
 const on = (rt, k) => /^(1|true|yes)$/i.test(setting(rt, k) ?? '');
 
+export const FREE_HINT = " To go on now, add R0_CODE (a credit code, r0c-...) or R0_PRIVATE_KEY_FILE (a Base Sepolia test wallet key file) to the character's secrets or the environment: https://docs.r0.computer/agents.html#elizaos";
+
 /** ElizaOS hands a request that failed with a server error, a time-out or a rate limit to the next model plugin, which
  *  would then get the conversation without r0's protection. R0Refusal carries nothing that starts this, whatever the
  *  reason was; `reason` holds the original error. */
 export class R0Refusal extends Error {
   constructor(e) {
     const type = e?.type ?? 'r0_error', head = type === 'r0_verification_failed' ? 'r0 sent nothing' : 'r0 did not answer';
-    super(`${head}: ${String(e?.message ?? 'unknown error').replace(/^not sent: /, '')}`);
+    const m = String(e?.message ?? 'unknown error').replace(/^not sent: /, '');
+    // NIGHT-4a: the SDK's hint names its options; an agent sets these instead.
+    super(`${head}: ${e?.status === 429 && / To go on now, pass the `code` option/.test(m) ? m.replace(/ To go on now, pass the `code` option[^]*$/, '') + FREE_HINT : m}`);
     this.name = 'R0Refusal'; this.type = type;
     Object.defineProperty(this, 'reason', { value: e, enumerable: false }); // not `cause`: that is searched for status codes
     if (isModelProviderFallbackError(this, 'TEXT_LARGE')) this.message = `${head} (the details are in this error's reason)`; // some words alone start it, such as "timeout"

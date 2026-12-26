@@ -12,7 +12,9 @@ Status: test network. Payment uses test USDC on Base Sepolia, which has no value
 npm install @r0computer/eliza
 ```
 
-Node.js 22 or newer, ElizaOS 2. Add the plugin to your character and choose how to pay:
+Node.js 24 or newer and ElizaOS 2 (`@elizaos/core` 2 needs Node.js 24; on Node.js 22, npm quietly installs the old
+`@elizaos/plugin-sql` 1.x, and the agent stops at the start with "getAgentsByIds is not a function"). Add the plugin to
+your character and choose how to pay:
 
 ```json
 {
@@ -61,10 +63,9 @@ hash is in `providerMetadata.r0.receipt`. Receipts contain the conversation: kee
 
 ## Limits
 
-- Tool calls and JSON answers are new, and not every model handles them well. The plugin has been tested with the
-  ElizaOS 2.0.5 runtime and a simulated enclave. The client it uses (@r0computer/sdk 0.3.3) answered a tool call from a
-  live model in a verified enclave on 2026-12-22, through the AI SDK provider; a full ElizaOS agent on a live model has
-  not been tried yet.
+- Tool calls and JSON answers are new, and not every model handles them well. On 2026-12-25 the example agent below ran
+  from a clean folder on a live model in a verified enclave (ElizaOS 2.0.5, Node.js 24): one tool call, a correct answer,
+  and both receipts checked out. The automatic tests use a simulated enclave.
 - Images are sent if the model reads them; other files are refused. Such messages get no receipt.
 - `topK`, `minP`, `repetitionPenalty` and grammars are not passed on.
 - A hardware check shows which code and chip run the model. It does not make the answer correct.
