@@ -4,7 +4,7 @@
 //   R0_PRIVATE_KEY_FILE=wallet.key node agent.mjs            a Base Sepolia test wallet that holds test USDC
 import { AgentRuntime, createCharacter, ModelType } from '@elizaos/core';
 import sql from '@elizaos/plugin-sql';
-import { createR0Plugin } from '@r0computer/eliza';
+import { createR0Plugin, R0Refusal } from '@r0computer/eliza';
 
 const question = process.argv[2] ?? 'How much test ETH does 0x4200000000000000000000000000000000000006 hold on Base Sepolia? One sentence.';
 process.env.SECRET_SALT ??= crypto.randomUUID();          // a real agent keeps this value
@@ -21,6 +21,9 @@ async function balance({ address }) {
   const res = await fetch(process.env.R0_RPC ?? 'https://sepolia.base.org', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getBalance', params: [address, 'latest'] }) });
   return { eth: Number(BigInt((await res.json()).result)) / 1e18 };
 }
+
+// r0's refusals (no credits, a model it does not list, a failed check) are one sentence that says what to do: no stack.
+process.on('uncaughtException', (e) => { if (!(e instanceof R0Refusal)) throw e; console.error(e.message); process.exit(1); });
 
 const messages = [{ role: 'user', content: question }];
 for (let i = 0; i < 4; i++) {

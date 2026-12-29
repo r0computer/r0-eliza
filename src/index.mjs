@@ -21,9 +21,11 @@ export const FREE_HINT = " To go on now, add R0_CODE (a credit code, r0c-...) or
  *  would then get the conversation without r0's protection. R0Refusal carries nothing that starts this, whatever the
  *  reason was; `reason` holds the original error. */
 export class R0Refusal extends Error {
-  constructor(e) {
+  constructor(e, { model, from } = {}) {
     const type = e?.type ?? 'r0_error', head = type === 'r0_verification_failed' ? 'r0 sent nothing' : 'r0 did not answer';
-    const m = String(e?.message ?? 'unknown error').replace(/^not sent: /, '');
+    let m = String(e?.message ?? 'unknown error').replace(/^not sent: /, '');
+    // NIGHT-4ag: an unlisted id named with the setting it came from, so the agent's owner knows what to change.
+    if (e?.code === 'model_not_found' && model) m = m.replace(/^r0 does not list that model now/, `r0 does not list the model ${JSON.stringify(model)} (from ${from}) now`);
     // NIGHT-4a: the SDK's hint names its options; an agent sets these instead.
     super(`${head}: ${e?.status === 429 && / To go on now, pass the `code` option/.test(m) ? m.replace(/ To go on now, pass the `code` option[^]*$/, '') + FREE_HINT : m}`);
     this.name = 'R0Refusal'; this.type = type;
@@ -126,7 +128,9 @@ export function createR0Plugin({ onReceipt, client: given } = {}) {
   const clientOf = (rt) => { if (given) return given; if (!clients.has(rt)) clients.set(rt, new R0(clientOptions(rt))); return clients.get(rt); };
 
   async function run(rt, type, p, onText) {
-    const model = p.model ?? setting(rt, SMALL.includes(type) ? 'R0_SMALL_MODEL' : 'R0_LARGE_MODEL') ?? setting(rt, 'R0_LARGE_MODEL') ?? setting(rt, 'R0_SMALL_MODEL');
+    const order = [SMALL.includes(type) ? 'R0_SMALL_MODEL' : 'R0_LARGE_MODEL', 'R0_LARGE_MODEL', 'R0_SMALL_MODEL'];
+    const from = p.model ? 'the model option of useModel' : order.find((k) => setting(rt, k));
+    const model = p.model ?? (from ? setting(rt, from) : undefined);
     let text = '', finish = 'stop', usage, used = model, r0; const calls = [];
     try {
       const b = request(p, model), o = { signal: p.signal };
@@ -145,7 +149,7 @@ export function createR0Plugin({ onReceipt, client: given } = {}) {
       }
     } catch (e) {
       if (p.signal?.aborted || e?.name === 'AbortError') throw p.signal?.reason instanceof Error ? p.signal.reason : e;
-      throw on(rt, 'R0_ALLOW_FALLBACK') ? e : new R0Refusal(e);
+      throw on(rt, 'R0_ALLOW_FALLBACK') ? e : new R0Refusal(e, { model, from });
     }
     const receipt = r0?.receipt;
     if (receipt) {

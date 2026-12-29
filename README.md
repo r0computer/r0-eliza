@@ -36,7 +36,7 @@ In the character's settings or the environment. One of the first three is needed
 | `R0_CODE` | A credit code from r0 (`r0c-...`), claimed once; the credits are ordinary blind credits r0 cannot link to the code. |
 | `R0_CREDITS_FILE` | Where unspent credits are kept. Without a wallet key, only these are spent. |
 | `R0_FREE` | `1`: the free tier, a few requests a day. An agent uses them up quickly. |
-| `R0_SMALL_MODEL`, `R0_LARGE_MODEL` | Model ids for ElizaOS's small and large text models. Default: the cheapest model. |
+| `R0_SMALL_MODEL`, `R0_LARGE_MODEL` | Model ids for ElizaOS's small and large text models (the list: https://app.r0.computer/api/v1/models). Default: the cheapest model. An id r0 does not list stops the call with that id, this setting's name and the closest listed ids. |
 | `R0_STRICT` | `1`: refuse when a check only warns, too. |
 | `R0_RELAY_URL` | Send through someone else's relay. |
 | `R0_ALLOW_FALLBACK` | `1`: let ElizaOS try another model plugin when r0 fails. See below. |

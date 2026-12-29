@@ -79,3 +79,12 @@ test('a caller that reads the stream itself gets it; a stopped request stays a s
   const ac = new AbortController(), w = fake((_b, o) => new Promise((_, no) => o.signal.addEventListener('abort', () => no(o.signal.reason)))), rt2 = await agent(createR0Plugin(w));
   setTimeout(() => ac.abort(), 30); await assert.rejects(rt2.useModel(ModelType.TEXT_LARGE, { prompt: 'x', signal: ac.signal }), (e) => e.name === 'AbortError');
 });
+test('NIGHT-4ag: a model id r0 does not list is named with the setting it came from', async () => {
+  const nf = () => { throw new R0Error('r0 does not list that model now: r0 lists only models whose enclave passed its attestation check. See GET /v1/models (r0.models.list() in the SDK). Did you mean Qwen/Qwen3.6-35B-A3B-FP8?', 'invalid_request_error', 404, 'model_not_found'); };
+  const { client } = fake(nf), rt = await agent(createR0Plugin({ client }), [], { R0_FREE: '1', R0_LARGE_MODEL: 'Qwen3.6-35B' });
+  for (const type of [ModelType.TEXT_LARGE, ModelType.TEXT_SMALL]) await assert.rejects(rt.useModel(type, { prompt: 'x' }), (x) => { assert.match(x.message, /^r0 did not answer: r0 does not list the model "Qwen3\.6-35B" \(from R0_LARGE_MODEL\) now: .* Did you mean Qwen\/Qwen3\.6-35B-A3B-FP8\?$/); return true; });
+  const rt2 = await agent(createR0Plugin({ client }), [], { R0_FREE: '1', R0_LARGE_MODEL: 'a', R0_SMALL_MODEL: 'b' });
+  await assert.rejects(rt2.useModel(ModelType.TEXT_SMALL, { prompt: 'x' }), /model "b" \(from R0_SMALL_MODEL\)/);
+  await assert.rejects(rt2.useModel(ModelType.TEXT_SMALL, { prompt: 'x', model: 'c' }), /model "c" \(from the model option of useModel\)/);
+  const other = new R0Refusal(new R0Error('r0 does not list that model now', 'invalid_request_error', 404, 'model_not_found')); assert.match(other.message, /that model/); // no id known: as it was
+});
