@@ -12,9 +12,11 @@ Status: test network. Payment uses test USDC on Base Sepolia, which has no value
 npm install @r0computer/eliza
 ```
 
-Node.js 24 or newer and ElizaOS 2 (`@elizaos/core` 2 needs Node.js 24; on Node.js 22, npm quietly installs the old
-`@elizaos/plugin-sql` 1.x, and the agent stops at the start with "getAgentsByIds is not a function"). Add the plugin to
-your character and choose how to pay:
+Node.js 24 or newer and ElizaOS 2 (`@elizaos/core` 2 needs Node.js 24; check with `node -v` before installing). On
+Node.js 22, npm quietly installs old releases instead: `@r0computer/eliza` 0.1.11 (with an old SDK) and the old
+database plugin (`@elizaos/plugin-sql` 1.x), and the agent stops at the start with "getAgentsByIds is not a function".
+If `npm ls @r0computer/eliza` shows 0.1.11, switch to Node.js 24 and run `npm install @r0computer/eliza@latest`.
+Add the plugin to your character and choose how to pay:
 
 ```json
 {
